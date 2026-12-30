@@ -1,4 +1,3 @@
-
 -- ------------------------------------------------------------------------
 -- SECTION A: CREATE DATABASE AND UNDERSTAND DATA
 -- ------------------------------------------------------------------------
@@ -23,15 +22,15 @@ SELECT COUNT(*) AS NULL_MonthlyIncome
 FROM HR_ANALYTICS
 WHERE MONTHLYINCOME IS NULL;
 
-SELECT COUNT(*) AS NULL_ATTRITIION
+SELECT COUNT(*) AS NULL_ATTRITION
 FROM HR_ANALYTICS
 WHERE ATTRITION IS NULL;
 
--- ALTERNET MEHTHOD
+-- ALTERNATE METHOD
 SELECT
 SUM(CASE WHEN AGE IS NULL THEN 1 ELSE 0 END) AS NULL_AGE,
 SUM(CASE WHEN MONTHLYINCOME IS NULL THEN 1 ELSE 0 END) AS NULL_MONTHLYINCOME,
-SUM(CASE WHEN ATTRITION IS NULL THEN 1 ELSE 0 END) AS NULL_ARRTITION
+SUM(CASE WHEN ATTRITION IS NULL THEN 1 ELSE 0 END) AS NULL_ATTRITION
 FROM HR_ANALYTICS;
 
 
@@ -58,7 +57,7 @@ FROM HR_ANALYTICS;
 SELECT
 DISTINCT(MARITALSTATUS)
 FROM HR_ANALYTICS;
--- ALTERNET MEHTHOD
+-- ALTERNATE METHOD
 SELECT 
 GROUP_CONCAT(DISTINCT DEPARTMENT),
 GROUP_CONCAT(DISTINCT JOBROLE),
@@ -113,7 +112,7 @@ FROM HR_ANALYTICS
 GROUP BY DEPARTMENT;
 
 
--- Q12 EMPLYEE COUNT BY GENDER & RATE(%)
+-- Q12 EMPLOYEE COUNT BY GENDER & RATE(%)
 SELECT GENDER ,COUNT(*) AS GENDER_COUNT
 FROM HR_ANALYTICS
 GROUP BY GENDER;        -- GENDER COUNT
@@ -176,12 +175,12 @@ FROM HR_ANALYTICS
 GROUP BY GENDER,MARITALSTATUS
 ORDER BY ATTRITION_RATE DESC;	  -- Finding: Single employees have the highest attrition rate(%), for both genders	
 
--- Q17 ATTIRION RATE(%) BY EDUCATION FILD
+-- Q17 ATTRITION RATE(%) BY EDUCATION FIELD
 SELECT EDUCATIONFIELD,COUNT(*)AS EMPLOYEE_COUNT,
 	ROUND(SUM(ATTRITION = 'YES') * 100 / COUNT(*),2) AS ATTRITION_RATE
 FROM HR_ANALYTICS
 GROUP BY EDUCATIONFIELD
-ORDER BY ATTRITION_RATE DESC;	-- Finding: have the highest attrition. Life Sciences, Medical and Other are lowest (about 13-15%).
+ORDER BY ATTRITION_RATE DESC;	-- Finding: Human Resources have the highest attrition. Life Sciences, Medical and Other are lowest (about 13-15%).
 
 
 -- Q18 ATTRITION RATE(%) BY NUM OF COMPANIES WORKED
@@ -206,14 +205,14 @@ GROUP BY OVERTIME;			 -- Finding: Employees who work overtime have a much higher
 							 -- than those who do not (10.44%), about 3 times higher.
 
 
--- Q20 COMPARE MONTHLY AVRAGE INCOME OF EMPLOYEE WHO LEFT WITH WHO STAY
+-- Q20 COMPARE MONTHLY AVERAGE INCOME OF EMPLOYEE WHO LEFT WITH WHO STAY
 SELECT ATTRITION, 
-	   ROUND(AVG(MONTHLYINCOME), 2) AS AVRAGE_SALARY
+	   ROUND(AVG(MONTHLYINCOME), 2) AS AVERAGE_SALARY
 FROM HR_ANALYTICS
 GROUP BY ATTRITION;			-- Finding: Employees who left earn about 30% less on average (4787 vs 6833).
 
 
--- Q21 ATTRITIO RATE(%) BY EACH  BUSINESS TRAVEL CATEGORY
+-- Q21 ATTRITION RATE(%) BY EACH  BUSINESS TRAVEL CATEGORY
 SELECT BUSINESSTRAVEL,COUNT(*) AS TOTAL_EMPLOYEE,
 		ROUND(SUM(ATTRITION = 'YES') * 100 / COUNT(*),2) AS ATTRITION_RATE
 FROM HR_ANALYTICS
@@ -266,7 +265,7 @@ GROUP BY WORKLIFEBALANCE
 ORDER BY WORKLIFEBALANCE;				-- Finding: Poor work-life balance (level 1) has the highest attrition (31.25%).
 
 
--- Q23 ATTRITION RATE(%) BY YEARSSINCELASTPROMOTION
+-- Q24 ATTRITION RATE(%) BY YEARSSINCELASTPROMOTION
 SELECT 
 CASE 
 	WHEN YEARSSINCELASTPROMOTION BETWEEN 0 AND 1 THEN '0-1'
@@ -402,14 +401,14 @@ RANK() OVER (PARTITION BY DEPARTMENT ORDER BY MONTHLYINCOME DESC) AS DEPARTMENT_
 FROM HR_ANALYTICS;
 
 
--- Q38 INCOME VS DEPARTMENT AVERAGE
+-- Q37 INCOME VS DEPARTMENT AVERAGE
 SELECT EMPLOYEENUMBER,DEPARTMENT,MONTHLYINCOME,
 ROUND(AVG(MONTHLYINCOME) OVER (PARTITION BY DEPARTMENT),2) AS DEPT_AVG,
 ROUND(MONTHLYINCOME - AVG(MONTHLYINCOME) OVER (PARTITION BY DEPARTMENT),2) AS DIFFERENCE
 FROM HR_ANALYTICS;
 
 
--- Q39 RUNNING TOTAL OF EMPLOYEES WHO LEFT BY TOTAL WORKING YEARS
+-- Q38 RUNNING TOTAL OF EMPLOYEES WHO LEFT BY TOTAL WORKING YEARS
 SELECT TOTALWORKINGYEARS,
 	   SUM(ATTRITION = 'YES') AS LEFT_COUNT,
        SUM(SUM(ATTRITION = 'YES')) OVER (ORDER  BY TOTALWORKINGYEARS) AS RUNNING_TOTAL
@@ -418,7 +417,7 @@ GROUP BY TOTALWORKINGYEARS
 ORDER BY TOTALWORKINGYEARS;				-- Finding: 182 of 237 leavers (about 77%) have 10 or fewer years of total experience.
 
 
--- Q40 ATTRITION RATE BY INCOME QUARTILE
+-- Q39 ATTRITION RATE BY INCOME QUARTILE
 WITH INCOME_GROUPS AS (
     SELECT EMPLOYEENUMBER,
            ATTRITION,
@@ -433,7 +432,7 @@ FROM INCOME_GROUPS
 GROUP BY INCOME_QUARTILE
 ORDER BY INCOME_QUARTILE;		-- Finding: Lowest income quartile has the highest attrition (29.62%), falling to 7.90% in the top quartile.
 
--- Q41 JOB ROLE ATTRITION RATE AND RANK WITHIN DEPARTMENT
+-- Q40 JOB ROLE ATTRITION RATE AND RANK WITHIN DEPARTMENT
 WITH NEW_CTE AS (SELECT JOBROLE,DEPARTMENT,COUNT(*) AS TOTAL_EMPLOYEE,
 	   ROUND(SUM(ATTRITION = 'YES') * 100 / COUNT(*),2) AS ATTRITION_RATE
 FROM HR_ANALYTICS
@@ -447,7 +446,7 @@ ORDER BY DEPARTMENT, RATE_RANK;		-- Finding: Sales Representatives (Sales) and L
 
 
 
--- Q42 AVG INCOME BY JOB LEVEL AND DIFFERENCE FROM PREVIOUS LEVEL
+-- Q41 AVG INCOME BY JOB LEVEL AND DIFFERENCE FROM PREVIOUS LEVEL
 WITH PREVIOUS AS (
     SELECT JOBLEVEL,
            AVG(MONTHLYINCOME) AS AVG_SALARY
@@ -468,7 +467,7 @@ ORDER BY JOBLEVEL;		-- Finding: Average income rises with each job level, the bi
 -- SECTION G: Final Insights and Summary
 -- ------------------------------------------------------------------------
 
--- Q43 DEPARTMENT SUMMARY TABLE
+-- Q42 DEPARTMENT SUMMARY TABLE
 SELECT DEPARTMENT,COUNT(*) AS TOTAL_EMPLOYEE,
 	   SUM(ATTRITION = 'YES') AS ATTRITION_COUNT,
        ROUND(SUM(ATTRITION = 'YES') * 100 / COUNT(*),2) AS ATTRITION_RATE,
@@ -479,19 +478,19 @@ GROUP BY DEPARTMENT
 ORDER BY ATTRITION_RATE DESC;		-- Finding: Sales has the highest attrition (20.63%), while R&D, the largest department, has the lowest (13.84%).
 
 
--- Q44 TOP 3 FACTORS MOST LINKED TO ATTRITION
+-- Q43 TOP 3 FACTORS MOST LINKED TO ATTRITION
 -- 1. Overtime: employees working overtime have 30.53% attrition vs 10.44% for those who do not (about 3x higher).
 -- 2. Stock options: employees with no stock options (level 0) have 24.41% attrition vs 7.59%-9.40% for levels 1-2.
 -- 3. Business travel: frequent travellers have 24.91% attrition vs 8.00% for non-travellers (about 3x higher).
 
 
--- Q45 3 ACTIONS FOR HR TO REDUCE ATTRITION
+-- Q44 3 ACTIONS FOR HR TO REDUCE ATTRITION
 -- 1. Reduce overtime: review workloads and add overtime limits or extra pay, since overtime employees leave 3x more (30.53% vs 10.44%).
 -- 2. Offer stock options: consider extending them to employees at level 0, who have 24.41% attrition vs 7.59%-9.40% at levels 1-2.
 -- 3. Limit frequent travel: rotate travel duties or add travel allowances, since frequent travellers have 24.91% attrition vs 8.00% for non-travellers.
 
 
--- Q46 PROJECT CONCLUSION
+-- Q45 PROJECT CONCLUSION
 -- 1. Overall attrition is 16.12% (237 of 1470 employees), with Sales highest at 20.63% and R&D lowest at 13.84%.
 -- 2. Overtime, no stock options and frequent travel are the strongest factors: each shows about 3x higher attrition than its opposite group.
 -- 3. Employees who left earned less on average (4787 vs 6833), and entry-level (job level 1) staff leave most at 26.34%.
